@@ -1,6 +1,9 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
+import statsmodels.stats.api as sms
+from scipy.stats import ttest_1samp, shapiro, levene, ttest_ind, mannwhitneyu, pearsonr, spearmanr, \
+    kendalltau, f_oneway, kruskal
 
 df = pd.read_csv(r"data/KAG_conversion_data.csv", encoding= 'unicode_escape')
 
@@ -39,3 +42,55 @@ df.dropna(inplace = True)
 # Let check the data
 print(df.describe().T)
 
+#----------A/B Testing Model Process--------
+
+# Assumption Control
+
+####################################
+# 1. Normal Distribution
+####################################
+
+# H0: Normal distribution assumption is true.
+# H1: False.
+
+# If p-value < 0.05, H0 = Reject
+# If p-value > 0.05 H0 = Cannot Reject.
+
+# Normal Distribution control for Id 939
+
+test_stat, pvalue = shapiro(df.loc[df["xyz_campaign_id"] == 936, "Impressions"])
+print("Test Stat = %.4f, p-value = %.4f" % (test_stat, pvalue))
+
+# Normal Distribution control for Id 1178
+
+test_stat, pvalue = shapiro(df.loc[df["xyz_campaign_id"] == 916, "Impressions"])
+print("Test Stat = %.4f, p-value = %.4f" % (test_stat, pvalue))
+
+# According to p-values, H0 = Reject
+
+####################################
+# Variance Homogeneity Assumption:
+####################################
+
+# H0: Variance is homogeneous.
+# H1: Variance is not homogeneous.
+
+# If p-value < 0.05, H0 = Reject
+# If p-value > 0.05 H0 = Cannot Reject.
+
+test_stat, pvalue = levene(df.loc[df["xyz_campaign_id"] == 936, "Impressions"],
+                            df.loc[df["xyz_campaign_id"] == 916, "Impressions"])
+print("Test Stat = %.4f, p-value = %.4f" % (test_stat, pvalue))
+
+# According to p-values, H0 =  Cannot Reject
+
+####################################
+# Apply of the Hypothesis:
+####################################
+
+test_stat, pvalue = mannwhitneyu(df.loc[df["xyz_campaign_id"] == 936, "Impressions"],
+                            df.loc[df["xyz_campaign_id"] == 916, "Impressions"])
+print("Test Stat = %.4f, p-value = %.4f" % (test_stat, pvalue))
+
+# If p-value < 0.05, H0 = Reject
+# If p-value > 0.05 H0 = Cannot Reject.
